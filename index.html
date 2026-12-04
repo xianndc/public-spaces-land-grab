@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Public Spaces Land Grab | Interactive DC Map</title>
+  
+  <!-- Favicon -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🏛️</text></svg>">
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,600;0,6..72,700;1,6..72,600&display=swap" rel="stylesheet">
+
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+
+  <!-- App Styles -->
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <!-- Top App Header -->
+  <header class="app-header">
+    <div class="brand-section">
+      <div class="brand-badge">Sticky Comics Investigation</div>
+      <h1 class="brand-title">Public Spaces & Land Grabs in Washington, D.C.</h1>
+      <p class="brand-subtitle">An interactive cartographic catalog of public lands, waterfront parcels, and vanity project proposals.</p>
+    </div>
+
+    <div class="header-controls">
+      <!-- Search Input -->
+      <div class="search-wrapper">
+        <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input type="text" id="search-input" class="search-input" placeholder="Search places, projects, owners..." autocomplete="off">
+        <button id="clear-search-btn" class="clear-search-btn" title="Clear search">&times;</button>
+      </div>
+
+      <!-- Substack Link -->
+      <a href="https://stickycomics.substack.com" target="_blank" rel="noopener noreferrer" class="substack-nav-btn">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M22.539 8.242H1.46V5.406h21.08v2.836zM1.46 10.812V24L12 18.11 22.54 24V10.812H1.46zM22.54 0H1.46v2.836h21.08V0z"/>
+        </svg>
+        <span>Sticky Comics Substack</span>
+      </a>
+    </div>
+  </header>
+
+  <!-- Quick Filter Strip -->
+  <nav class="filter-strip" aria-label="Filters">
+    <button class="filter-pill active" data-filter="all">
+      <span>All Sites</span>
+      <span class="badge" id="badge-count-all">24</span>
+    </button>
+    <button class="filter-pill article-filter" data-filter="articles">
+      <span>📰 Has Sticky Comics Article</span>
+      <span class="badge" id="badge-count-articles">3</span>
+    </button>
+    <button class="filter-pill" data-filter="vanity">
+      <span>🏛️ Vanity & Rebranding</span>
+      <span class="badge" id="badge-count-vanity">6</span>
+    </button>
+    <button class="filter-pill" data-filter="waterfront">
+      <span>🌊 Waterfront & Parks</span>
+      <span class="badge" id="badge-count-waterfront">7</span>
+    </button>
+    <button class="filter-pill" data-filter="closed">
+      <span>🚫 Restricted / Closed</span>
+      <span class="badge" id="badge-count-closed">4</span>
+    </button>
+
+    <div class="site-counter" id="site-count">Showing 24 of 24 sites</div>
+  </nav>
+
+  <!-- Main Content Area -->
+  <main class="main-content">
+    <!-- Map Container -->
+    <div id="map"></div>
+
+    <!-- Map Floating Controls & Legend -->
+    <div class="map-floating-overlay">
+      <!-- Legend Box -->
+      <div class="map-legend">
+        <div class="legend-title">Map Markers</div>
+        <div class="legend-item">
+          <span class="legend-dot article"></span>
+          <span>Featured Sticky Comics Article</span>
+        </div>
+        <div class="legend-item">
+          <span class="legend-dot vanity"></span>
+          <span>Vanity / Rebranding Project</span>
+        </div>
+        <div class="legend-item">
+          <span class="legend-dot public"></span>
+          <span>Public Park / Monument</span>
+        </div>
+        <div class="legend-item">
+          <span class="legend-dot restricted"></span>
+          <span>Restricted / Closed Asset</span>
+        </div>
+      </div>
+
+      <!-- Quick Action Buttons -->
+      <div class="map-actions">
+        <button id="reset-view-btn" class="map-action-btn" title="Center on Washington D.C.">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <circle cx="12" cy="12" r="3"></circle>
+          </svg>
+          <span>Center D.C.</span>
+        </button>
+        <button id="fit-all-btn" class="map-action-btn" title="Zoom to fit all visible sites">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="15 3 21 3 21 9"></polyline>
+            <polyline points="9 21 3 21 3 15"></polyline>
+            <line x1="21" y1="3" x2="14" y2="10"></line>
+            <line x1="3" y1="21" x2="10" y2="14"></line>
+          </svg>
+          <span>Fit All Sites</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Slide-Out Side Drawer -->
+    <aside id="drawer" class="side-drawer" aria-label="Site Details" aria-hidden="true">
+      <div class="drawer-header">
+        <div class="drawer-header-left">
+          <div class="drawer-badge-group" id="drawer-badges"></div>
+          <h2 class="drawer-title" id="drawer-title">Select a site</h2>
+          <div class="drawer-subtitle" id="drawer-subtitle" style="display: none;"></div>
+        </div>
+        <button id="drawer-close" class="drawer-close-btn" aria-label="Close details drawer">&times;</button>
+      </div>
+
+      <div class="drawer-body">
+        <!-- Substack Investigation Card (Dynamically Rendered) -->
+        <div id="drawer-article-section" style="display: none;"></div>
+
+        <!-- Property Attributes Table -->
+        <div class="property-table" id="drawer-properties"></div>
+
+        <!-- Description Section -->
+        <div class="drawer-section">
+          <div class="drawer-section-title">Background & Context</div>
+          <p class="drawer-description" id="drawer-description"></p>
+        </div>
+
+        <!-- Location & Address Card -->
+        <div class="address-box">
+          <div class="drawer-section-title">Location</div>
+          <div class="address-text" id="drawer-address-text"></div>
+          <div class="address-actions">
+            <button id="drawer-copy-address" class="mini-action-btn" title="Copy address">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+              </svg>
+              <span>Copy</span>
+            </button>
+            <a id="drawer-gmaps-link" href="#" target="_blank" rel="noopener noreferrer" class="mini-action-btn" title="Open in Google Maps">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                <polyline points="15 3 21 3 21 9"></polyline>
+                <line x1="10" y1="14" x2="21" y2="3"></line>
+              </svg>
+              <span>Google Maps</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Drawer Footer with Guided Tour Controls -->
+      <div class="drawer-footer">
+        <button id="tour-prev-btn" class="tour-btn" title="Previous site (&larr; key)">
+          &larr; Previous
+        </button>
+        <span class="tour-indicator" id="tour-indicator">1 of 24</span>
+        <button id="tour-next-btn" class="tour-btn" title="Next site (&rarr; key)">
+          Next &rarr;
+        </button>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Leaflet Library -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+  <!-- Static Dataset (Zero-CORS fallback for file:// protocol) -->
+  <script src="data/sites.js"></script>
+
+  <!-- Application Logic -->
+  <script src="js/app.js"></script>
+</body>
+</html>

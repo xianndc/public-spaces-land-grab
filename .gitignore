@@ -1,0 +1,19 @@
+# Enjoy runtime & logs
+.enjoy-logs/
+.enjoy/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+.vscode/
+.idea/
+
+# Local environment & node/python caches (if added later)
+.env
+.env.*
+node_modules/
+__pycache__/
+*.pyc
