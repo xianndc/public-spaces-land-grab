@@ -9,10 +9,8 @@ An interactive, editorial map cataloging public land parcels, waterfront develop
 
 - **Interactive Cartography:** Powered by [Leaflet.js](https://leafletjs.com/) centered on the monumental core of Washington, D.C.
 - **Multiple Basemap Styles:**
-  - **CartoDB Positron:** Crisp, minimal high-contrast light map ideal for civic cartography.
-  - **CartoDB Dark Matter:** High-contrast dark mode.
+  - **OpenStreetMap Standard (Default):** Detailed community street and building outlines.
   - **Esri World Imagery (Satellite):** High-resolution aerial imagery to inspect actual public lawns, trees, waterlines, and parcels.
-  - **OpenStreetMap Standard:** Detailed community street and building outlines.
 - **Visual Marker Hierarchy:**
   - 🔴 **Crimson + Newspaper Icon + Pulsating Glow:** Sites with published investigative articles on Sticky Comics Substack.
   - 🟡 **Amber + Star Icon:** Vanity monuments & rebranding proposals (e.g. Trump Kennedy Center, Triumphal Arch, Old Post Office).

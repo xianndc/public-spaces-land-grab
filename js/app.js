@@ -23,24 +23,11 @@
 
   // Tile Providers
   const TILE_LAYERS = {
-    positron: L.tileLayer(
-      "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
-      {
-        attribution:
-          '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
-        subdomains: "abcd",
-        maxZoom: 20,
-      }
-    ),
-    darkmatter: L.tileLayer(
-      "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",
-      {
-        attribution:
-          '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
-        subdomains: "abcd",
-        maxZoom: 20,
-      }
-    ),
+    osm: L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      attribution:
+        '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+      maxZoom: 19,
+    }),
     satellite: L.tileLayer(
       "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
       {
@@ -49,11 +36,6 @@
         maxZoom: 19,
       }
     ),
-    osm: L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      attribution:
-        '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-      maxZoom: 19,
-    }),
   };
 
   // DOM Elements
@@ -94,7 +76,7 @@
       center: DC_CENTER,
       zoom: DEFAULT_ZOOM,
       zoomControl: false,
-      layers: [TILE_LAYERS.positron],
+      layers: [TILE_LAYERS.osm],
     });
 
     // Custom positioned zoom control
@@ -108,10 +90,8 @@
     L.control
       .layers(
         {
-          "CartoDB Positron (Light)": TILE_LAYERS.positron,
-          "CartoDB Dark Matter": TILE_LAYERS.darkmatter,
-          "Satellite (Esri)": TILE_LAYERS.satellite,
           OpenStreetMap: TILE_LAYERS.osm,
+          "Satellite (Esri)": TILE_LAYERS.satellite,
         },
         null,
         { position: "topright" }
